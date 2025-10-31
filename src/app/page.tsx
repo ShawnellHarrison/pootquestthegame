@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import Link from 'next/link';
 import { 
   Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle 
 } from "@/components/ui/card";
@@ -493,60 +494,62 @@ function PlaylistCard() {
 function MemorialCard({ memorial }) {
   return (
     <Card className="bg-white/10 border-white/20 backdrop-blur-sm hover:bg-white/20 transition-all duration-200 group cursor-pointer">
-      <div className="relative">
-        <div className="h-48 bg-gradient-to-r from-purple-600 to-pink-600 rounded-t-lg overflow-hidden">
-          <img 
-            src={memorial.cover} 
-            alt={memorial.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-          />
-        </div>
-        <Avatar className="absolute -bottom-8 left-4 h-16 w-16 border-4 border-gray-900">
-          <AvatarImage src={memorial.avatar} />
-          <AvatarFallback>{memorial.name[0]}</AvatarFallback>
-        </Avatar>
-      </div>
-      
-      <CardContent className="pt-10 pb-4">
-        <div className="flex items-start justify-between mb-2">
-          <div>
-            <h3 className="text-white font-semibold text-lg">{memorial.name}</h3>
-            <p className="text-gray-400 text-sm">{memorial.relation}</p>
+      <Link href={`/memorials/${memorial.id}`}>
+        <div className="relative">
+          <div className="h-48 bg-gradient-to-r from-purple-600 to-pink-600 rounded-t-lg overflow-hidden">
+            <img 
+              src={memorial.cover} 
+              alt={memorial.name}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+            />
           </div>
-          {memorial.private && (
-            <Lock className="h-4 w-4 text-gray-400" />
+          <Avatar className="absolute -bottom-8 left-4 h-16 w-16 border-4 border-gray-900">
+            <AvatarImage src={memorial.avatar} />
+            <AvatarFallback>{memorial.name[0]}</AvatarFallback>
+          </Avatar>
+        </div>
+        
+        <CardContent className="pt-10 pb-4">
+          <div className="flex items-start justify-between mb-2">
+            <div>
+              <h3 className="text-white font-semibold text-lg">{memorial.name}</h3>
+              <p className="text-gray-400 text-sm">{memorial.relation}</p>
+            </div>
+            {memorial.private && (
+              <Lock className="h-4 w-4 text-gray-400" />
+            )}
+          </div>
+          
+          {memorial.bio && (
+            <p className="text-gray-300 text-sm mb-3 line-clamp-2">{memorial.bio}</p>
           )}
-        </div>
+          
+          <div className="flex gap-2 mb-3">
+            {memorial.tags.slice(0, 2).map((tag) => (
+              <Badge key={tag} variant="secondary" className="bg-purple-500/20 text-purple-300 border-purple-500/30 text-xs">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
         
-        {memorial.bio && (
-          <p className="text-gray-300 text-sm mb-3 line-clamp-2">{memorial.bio}</p>
-        )}
-        
-        <div className="flex gap-2 mb-3">
-          {memorial.tags.slice(0, 2).map((tag) => (
-            <Badge key={tag} variant="secondary" className="bg-purple-500/20 text-purple-300 border-purple-500/30 text-xs">
-              {tag}
-            </Badge>
-          ))}
-        </div>
-      </CardContent>
-      
-      <CardFooter className="pt-0">
-        <div className="flex items-center justify-between w-full text-sm text-gray-400">
-          <span className="flex items-center gap-1">
-            <Flame className="h-4 w-4 text-orange-400" />
-            {memorial.candles}
-          </span>
-          <span className="flex items-center gap-1">
-            <Heart className="h-4 w-4 text-red-400" />
-            {memorial.hearts}
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="h-4 w-4 text-blue-400" />
-            {memorial.visits}
-          </span>
-        </div>
-      </CardFooter>
+        <CardFooter className="pt-0">
+          <div className="flex items-center justify-between w-full text-sm text-gray-400">
+            <span className="flex items-center gap-1">
+              <Flame className="h-4 w-4 text-orange-400" />
+              {memorial.candles}
+            </span>
+            <span className="flex items-center gap-1">
+              <Heart className="h-4 w-4 text-red-400" />
+              {memorial.hearts}
+            </span>
+            <span className="flex items-center gap-1">
+              <Users className="h-4 w-4 text-blue-400" />
+              {memorial.visits}
+            </span>
+          </div>
+        </CardFooter>
+      </Link>
     </Card>
   );
 }
