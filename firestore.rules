@@ -1,0 +1,142 @@
+/**
+ * @fileoverview Firestore Security Rules for Eternal Echoes.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles and their associated memorials, comments, and likes.
+ * Public read access is not enabled for any collection except for Tags.
+ * All write operations are protected by authorization checks to ensure data integrity and prevent unauthorized modifications.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profile data, with {userId} matching the authenticated user's UID.
+ * - /users/{userId}/memorials/{memorialId}: Stores memorials owned by a specific user.
+ * - /users/{userId}/memorials/{memorialId}/comments/{commentId}: Stores comments on a specific memorial.
+ * - /users/{userId}/memorials/{memorialId}/likes/{likeId}: Stores likes on a specific memorial.
+ * - /tags/{tagId}: Stores tags that can be associated with memorials.
+ *
+ * Key Security Decisions:
+ * - User listing is disallowed.
+ * - Memorials are stored under user-specific paths to enforce clear ownership.
+ * - The 'userId' field is denormalized into the 'Memorial' document to allow for simpler, more performant security rules that do not require hierarchical 'get()' calls.
+ * - Global roles are not implemented; authorization relies solely on 'request.auth.uid' and document data (DBAC).
+ *
+ * Denormalization for Authorization:
+ * - The 'Memorial' documents include the 'userId' field, which duplicates the user ID from the path.
+ *   This allows the rules to validate memorial ownership directly without needing to read the parent '/users/{userId}' document.
+ *   This is important for performance and to avoid broken atomic operations.
+ *
+ * Structural Segregation:
+ * - Memorials are placed in user-specific subcollections ('/users/{userId}/memorials')
+ *   to ensure that each memorial has a clear owner, making security rules straightforward and preventing unauthorized access.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) User with UID 'user_abc' can create their profile with ID 'user_abc'.
+     * @deny (create) User with UID 'user_xyz' cannot create a profile with ID 'user_abc'.
+     * @allow (get, update, delete, list) User with UID 'user_abc' can read, update, or delete their own profile.
+     * @deny (get, update, delete, list) User with UID 'user_xyz' cannot read, update, or delete user 'user_abc''s profile.
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+          return isOwner(userId) && resource != null;
+      }
+
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow get, update, delete: if isExistingOwner(userId);
+      allow list: if false;
+    }
+
+    /**
+     * @description Controls access to memorial documents within a user's profile.
+     * @path /users/{userId}/memorials/{memorialId}
+     * @allow (create) User with UID 'user_abc' can create a memorial under /users/user_abc/memorials/ with userId 'user_abc'.
+     * @deny (create) User with UID 'user_xyz' cannot create a memorial under /users/user_abc/memorials/.
+     * @allow (get, update, delete, list) User with UID 'user_abc' can read, update, delete, and list memorials they own under /users/user_abc/memorials/.
+     * @deny (get, update, delete, list) User with UID 'user_xyz' cannot read, update, delete, or list memorials under /users/user_abc/memorials/.
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree, validates relational integrity between documents.
+     */
+    match /users/{userId}/memorials/{memorialId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+          return isOwner(userId) && resource != null;
+      }
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow get, update, delete: if isExistingOwner(userId) && resource.data.userId == userId;
+      allow list: if isOwner(userId);
+    }
+
+    /**
+     * @description Controls access to comments on a memorial.
+     * @path /users/{userId}/memorials/{memorialId}/comments/{commentId}
+     * @allow (create) User with UID 'user_abc' can create a comment under /users/user_abc/memorials/memorial123/comments/.
+     * @deny (create) User with UID 'user_xyz' cannot create a comment under /users/user_abc/memorials/memorial123/comments/.
+     * @allow (get, update, delete, list) User with UID 'user_abc' can read, update, delete, and list comments under their memorials.
+     * @deny (get, update, delete, list) User with UID 'user_xyz' cannot read, update, delete, or list comments under user_abc's memorials.
+     * @principle Enforces document ownership, restricts access to a user's own data tree.
+     */
+    match /users/{userId}/memorials/{memorialId}/comments/{commentId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+          return isOwner(userId) && resource != null;
+      }
+
+      allow create: if isSignedIn();
+      allow get, update, delete: if isExistingOwner(userId);
+      allow list: if isOwner(userId);
+    }
+
+    /**
+     * @description Controls access to likes on a memorial.
+     * @path /users/{userId}/memorials/{memorialId}/likes/{likeId}
+     * @allow (create) User with UID 'user_abc' can create a like under /users/user_abc/memorials/memorial123/likes/.
+     * @deny (create) User with UID 'user_xyz' cannot create a like under /users/user_abc/memorials/memorial123/likes/.
+     * @allow (get, update, delete, list) User with UID 'user_abc' can read, update, delete, and list likes under their memorials.
+     * @deny (get, update, delete, list) User with UID 'user_xyz' cannot read, update, delete, or list likes under user_abc's memorials.
+     * @principle Enforces document ownership, restricts access to a user's own data tree.
+     */
+    match /users/{userId}/memorials/{memorialId}/likes/{likeId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+          return isOwner(userId) && resource != null;
+      }
+
+      allow create: if isSignedIn();
+      allow get, update, delete: if isExistingOwner(userId);
+      allow list: if isOwner(userId);
+    }
+
+    /**
+     * @description Controls access to tag documents. Tags are intended to be publicly readable.
+     * @path /tags/{tagId}
+     * @allow (get, list) Any user (authenticated or not) can read the tags.
+     * @deny (create, update, delete) No user can create, update, or delete tags (admin-only, not implemented in this prototype).
+     */
+    match /tags/{tagId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+  }
+}

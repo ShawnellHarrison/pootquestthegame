@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "Memorial": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Memorial",
+      "type": "object",
+      "description": "Represents a memorial created by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Memorial entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Memorial)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the deceased or memorialized individual."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Biography or description of the deceased."
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "Date of birth of the deceased, using date-time format.",
+          "format": "date-time"
+        },
+        "deathDate": {
+          "type": "string",
+          "description": "Date of death of the deceased, using date-time format.",
+          "format": "date-time"
+        },
+        "photoUrls": {
+          "type": "array",
+          "description": "URLs of photos associated with the memorial.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "voiceRecordingUrls": {
+          "type": "array",
+          "description": "URLs of voice recordings associated with the memorial.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isPrivate": {
+          "type": "boolean",
+          "description": "Flag indicating whether the memorial is private or public."
+        },
+        "tagIds": {
+          "type": "array",
+          "description": "References to Tags. (Relationship: Tag N:N Memorial)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "isPrivate"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the user's profile picture."
+        }
+      },
+      "required": [
+        "id",
+        "displayName"
+      ]
+    },
+    "Tag": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Tag",
+      "type": "object",
+      "description": "Represents a tag that can be associated with memorials.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Tag entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the tag."
+        },
+        "description": {
+          "type": "string",
+          "description": "A more complete description of what the tag is meant to represent."
+        },
+        "needsHumanReview": {
+          "type": "boolean",
+          "description": "Indicates if tag needs human review."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Comment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Comment",
+      "type": "object",
+      "description": "Represents a comment on a memorial.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Comment entity."
+        },
+        "memorialId": {
+          "type": "string",
+          "description": "Reference to Memorial. (Relationship: Memorial 1:N Comment)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Comment)"
+        },
+        "text": {
+          "type": "string",
+          "description": "Text content of the comment."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the comment was created, using date-time format.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "memorialId",
+        "userId",
+        "text",
+        "timestamp"
+      ]
+    },
+    "Like": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Like",
+      "type": "object",
+      "description": "Represents a like on a memorial.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Like entity."
+        },
+        "memorialId": {
+          "type": "string",
+          "description": "Reference to Memorial. (Relationship: Memorial 1:N Like)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Like)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the like was created, using date-time format.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "memorialId",
+        "userId",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile data. Path-based ownership. Includes the user's unique ID as {userId}.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/memorials/{memorialId}",
+        "definition": {
+          "entityName": "Memorial",
+          "schema": {
+            "$ref": "#/backend/entities/Memorial"
+          },
+          "description": "Stores memorial data for a specific user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the memorial."
+            },
+            {
+              "name": "memorialId",
+              "description": "The unique identifier for the memorial."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/memorials/{memorialId}/comments/{commentId}",
+        "definition": {
+          "entityName": "Comment",
+          "schema": {
+            "$ref": "#/backend/entities/Comment"
+          },
+          "description": "Stores comments for a specific memorial. Path-based ownership inherited from memorial.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the memorial."
+            },
+            {
+              "name": "memorialId",
+              "description": "The unique identifier for the memorial."
+            },
+            {
+              "name": "commentId",
+              "description": "The unique identifier for the comment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/memorials/{memorialId}/likes/{likeId}",
+        "definition": {
+          "entityName": "Like",
+          "schema": {
+            "$ref": "#/backend/entities/Like"
+          },
+          "description": "Stores likes for a specific memorial. Path-based ownership inherited from memorial.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the memorial."
+            },
+            {
+              "name": "memorialId",
+              "description": "The unique identifier for the memorial."
+            },
+            {
+              "name": "likeId",
+              "description": "The unique identifier for the like."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tags/{tagId}",
+        "definition": {
+          "entityName": "Tag",
+          "schema": {
+            "$ref": "#/backend/entities/Tag"
+          },
+          "description": "Stores all available tags.",
+          "params": [
+            {
+              "name": "tagId",
+              "description": "The unique identifier for the tag."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Eternal Echoes application, prioritizing security, scalability, and debuggability based on the core design principles. It leverages denormalization for authorization independence, structural segregation for simplified security rules, and consistent access modeling. Private user data such as profiles and memorials is organized under user-specific paths, while collaborative aspects like comments and likes are structured to ensure clear ownership and access control.\n\n*   **Authorization Independence:** The `Memorial` documents under `/users/{userId}/memorials/{memorialId}` include the `userId` field, enabling rules to validate memorial ownership directly without relying on parent document reads.\n\n*   **Structural Segregation:** Memorials are placed in user-specific subcollections (`/users/{userId}/memorials`) to ensure that each memorial has a clear owner, making security rules straightforward.\n\n*   **Access Modeling:**\n    *   User profiles are stored under `/users/{userId}`, implementing Path-Based ownership.\n    *   Memorials are stored under `/users/{userId}/memorials/{memorialId}`, representing a 1:N relationship between users and memorials. Private memorials are managed with the `isPrivate` flag.\n    *   Comments and likes are stored in subcollections (`/users/{userId}/memorials/{memorialId}/comments/{commentId}` and `/users/{userId}/memorials/{memorialId}/likes/{likeId}`), continuing the hierarchical path structure. This enables granular control over read and write access based on memorial ownership.\n\n*   **QAPs (Rules are not Filters):** The structure supports secure `list` operations by segregating data based on ownership and privacy. Listing memorials under a user's path only returns memorials owned by that user. The `isPrivate` flag, combined with security rules, ensures that private memorials are not accessible to unauthorized users.\n\n*   **Global Roles (DBAC):** Global roles are not implemented in this design because the system relies solely on `request.auth.uid` and document data for authorization. This adheres to the principle of DBAC (Database-Based Access Control).\n\nThis structure allows for simple and robust security rules because authorization checks primarily rely on the user's authentication status (`request.auth.uid`) and the denormalized `userId` within the `Memorial` documents. This eliminates the need for complex hierarchical `get()` calls in security rules, thus preventing broken atomic operations and improving overall debuggability."
+  }
+}
