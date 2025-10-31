@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "A tranquil and serene landscape at sunrise, evoking a sense of peace and new beginnings.",
+      "imageUrl": "https://images.unsplash.com/photo-1612292741055-612f12bd0e50?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMGxhbmRzY2FwZXxlbnwwfHx8fDE3NjE4OTQwNjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "peaceful landscape"
+    },
+    {
+      "id": "memorial-1",
+      "description": "A black and white portrait of a smiling elderly man with glasses.",
+      "imageUrl": "https://images.unsplash.com/photo-1586798274322-2e6b63a43a0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cG9ydHJhaXQlMjBwZXJzb258ZW58MHx8fHwxNzYxODQwMjY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "portrait person"
+    },
+    {
+      "id": "memorial-2",
+      "description": "A color photo of a woman laughing in a field of flowers.",
+      "imageUrl": "https://images.unsplash.com/photo-1580489944761-15a19d654956?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxoYXBweSUyMHdvbWFufGVufDB8fHx8MTc2MTgzNzQxMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "happy woman"
+    },
+    {
+      "id": "memorial-3",
+      "description": "A vintage-style photo of a young couple on their wedding day.",
+      "imageUrl": "https://images.unsplash.com/photo-1454215477016-0a661fbedf24?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx2aW50YWdlJTIwY291cGxlfGVufDB8fHx8MTc2MTg4MDQyNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vintage couple"
+    },
+    {
+      "id": "memorial-4",
+      "description": "A candid shot of a man playing a guitar by a campfire.",
+      "imageUrl": "https://images.unsplash.com/photo-1671776616685-1afe582f5e00?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtYW4lMjBndWl0YXJ8ZW58MHx8fHwxNzYxODk3NTk5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man guitar"
+    }
+  ]
 }
