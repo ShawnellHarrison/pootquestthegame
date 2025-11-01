@@ -121,7 +121,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         </CardTitle>
         <CardDescription>
           {mode === 'login'
-            ? 'Sign in to continue to Where My People At.'
+            ? 'Sign in to continue to Eternal Echoes.'
             : 'Enter your details to get started.'}
         </CardDescription>
       </CardHeader>

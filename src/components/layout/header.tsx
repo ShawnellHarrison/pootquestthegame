@@ -32,7 +32,7 @@ export default function Header() {
   };
 
   const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'AE';
+    if (!name) return 'EE';
     return name
       .split(' ')
       .map(n => n[0])
@@ -47,7 +47,7 @@ export default function Header() {
         <div className="mr-4 flex">
           <Link href="/" className="flex items-center gap-2">
             <AppLogo className="h-6 w-6 text-primary" />
-            <span className="font-bold font-headline">Where My People At</span>
+            <span className="font-bold font-headline">Eternal Echoes</span>
           </Link>
         </div>
 

@@ -34,7 +34,7 @@ const zenDots = Zen_Dots({
 });
 
 export const metadata: Metadata = {
-  title: 'Where My People At',
+  title: 'Eternal Echoes',
   description: 'Craft beautiful, lasting digital memorials for your loved ones.',
 };
 

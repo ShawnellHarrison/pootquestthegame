@@ -53,7 +53,7 @@ export default function ProfilePage() {
   }
 
   const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'AE';
+    if (!name) return 'EE';
     return name.split(' ').map(n => n[0]).join('');
   };
 

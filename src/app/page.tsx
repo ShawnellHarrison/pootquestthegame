@@ -269,7 +269,7 @@ function TopNav({ theme, setTheme, query, setQuery, setViewMode }) {
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Where My People At
+              Eternal Echoes
             </h1>
             <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 border-purple-500/30">
               Beta
@@ -676,7 +676,7 @@ function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h3 className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
-            Where My People At
+            Eternal Echoes
           </h3>
           <p className="text-gray-400 text-sm">
             Keeping memories alive, one story at a time. ✨
